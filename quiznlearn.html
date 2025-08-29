@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Math Learning & Quiz App</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+      background: linear-gradient(120deg, #b7c5fc 0%, #fbc2eb 100%);
+      min-height: 100vh;
+    }
+    .sidebar {
+      width: 280px;
+      background: rgba(255,255,255,0.8);
+      padding: 20px;
+      border-right: 1px solid #d1dbe6;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      backdrop-filter: blur(6px);
+    }
+    .sidebar h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+    }
+    .sidebar label {
+      display: block;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .sidebar input[type="radio"] {
+      margin-right: 8px;
+    }
+    .sidebar button#endQuizBtn {
+      margin-top: 20px;
+      background-color: #dc3545;
+      border: none;
+      color: white;
+      padding: 12px 20px;
+      font-size: 1.1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .sidebar button#endQuizBtn:hover:not(:disabled) {
+      background-color: #b52b31;
+    }
+    .sidebar button#endQuizBtn:disabled {
+      background-color: #a05b5b;
+      cursor: not-allowed;
+    }
+    .sidebar .difficulty-section {
+      margin-bottom: 18px;
+    }
+    .mode-switch {
+      margin-bottom: 20px;
+    }
+    .mode-switch label {
+      margin-right: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .content {
+      flex-grow: 1;
+      padding: 40px 30px;
+      box-sizing: border-box;
+      max-width: 720px;
+      margin: auto;
+      text-align: center;
+      background: rgba(255,255,255,0.85);
+      border-radius: 24px;
+      box-shadow: 0 6px 44px 0 rgba(65,74,190,0.14);
+      position: relative;
+      min-width: 380px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .tile-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 30px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      max-width: 700px;
+    }
+    .math-tile {
+      width: 104px;
+      height: 104px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: #f8fbff;
+      border: 2px solid #d6e9fa;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 2.0rem;
+      font-weight: 700;
+      transition: border 0.23s, box-shadow 0.18s;
+      margin-bottom: 5px;
+      user-select: none;
+      box-shadow: 0 2px 8px rgba(90,110,180,0.04);
+      min-width: 100px;
+    }
+    .math-tile.selected {
+      border: 3px solid #007BFF;
+      background: #eaf4ff;
+      color: #007BFF;
+      box-shadow: 0 6px 20px rgba(80,70,220,0.19);
+    }
+    .tile-label {
+      font-size: 1.05rem;
+      color: #232323;
+      font-weight: 500;
+      margin-top: 8px;
+    }
+    #progress {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #222;
+      user-select: none;
+      margin-bottom: 12px;
+    }
+    #timer {
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+      font-weight: bold;
+      user-select: none;
+      padding: 5px 15px;
+      border-radius: 8px;
+      width: 140px;
+      text-align: center;
+      color: white;
+      transition: background-color 0.3s ease;
+      background-color: #28a745;
+      margin: 0 auto 20px;
+    }
+    #questionBox {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      min-height: 3rem;
+      max-width: 680px;
+    }
+    #answerInput {
+      width: 180px;
+      font-size: 1.5rem;
+      padding: 8px;
+      text-align: center;
+      border: 2px solid #ccc;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      background: #f6fafe;
+    }
+    #answerInput:disabled {
+      background-color: #e7e8ed;
+    }
+    button {
+      font-size: 1.1rem;
+      padding: 10px 20px;
+      margin: 5px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      background-color: #007BFF;
+      color: white;
+      transition: background-color 0.2s ease;
+    }
+    button:disabled {
+      background-color: #a0a0a0;
+      cursor: not-allowed;
+    }
+    #backBtn {
+      position: absolute;
+      top: 18px;
+      left: 18px;
+      background-color: #8aa9fa;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      font-size: 1.1rem;
+      padding: 8px 20px;
+      cursor: pointer;
+      transition: background-color 0.18s;
+      z-index:10;
+      box-shadow: 0 2px 10px rgba(60,80,220,0.07);
+      display: none;
+    }
+    #backBtn:hover {
+      background-color: #667dbb;
+    }
+    #feedback {
+      margin-top: 12px;
+      font-weight: bold;
+      min-height: 24px;
+      color: #333;
+      user-select: none;
+      max-width: 700px;
+    }
+    #score {
+      margin-top: 20px;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #222;
+      user-select: none;
+    }
+    #finalStatus {
+      margin-top: 25px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #004085;
+      background-color: #d8f0ff;
+      border: 1px solid #b8daff;
+      padding: 15px 25px;
+      border-radius: 8px;
+      max-width: 440px;
+      user-select: none;
+    }
+    #learningContent {
+      max-width: 700px;
+      text-align: left;
+      font-size: 1.1rem;
+      color: #222;
+      line-height: 1.5;
+      margin-top: 15px;
+      display: none;
+      user-select: none;
+      background: #eef6ff;
+      border-radius: 12px;
+      padding: 20px 25px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+    #learningContent h3 {
+      margin-top: 0;
+      color: #007bff;
+    }
+    .hide {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="difficulty-section">
+      <h2>Choose Difficulty</h2>
+      <label><input type="radio" name="difficulty" value="beginner" /> Beginner</label>
+      <label><input type="radio" name="difficulty" value="medium" /> Medium</label>
+      <label><input type="radio" name="difficulty" value="expert" /> Expert</label>
+    </div>
+    <button id="startBtn" style="margin-top: 30px;">Start Quiz</button>
+    <button id="endQuizBtn" disabled>End Quiz</button>
+  </div>
+
+  <div class="content">
+    <div id="mainTiles">
+      <h2>Select Math Type</h2>
+      <div class="tile-container">
+        <div class="math-tile" data-op="add">
+          +<div class="tile-label">Addition</div>
+        </div>
+        <div class="math-tile" data-op="sub">
+          -<div class="tile-label">Subtraction</div>
+        </div>
+        <div class="math-tile" data-op="mul">
+          ×<div class="tile-label">Multiplication</div>
+        </div>
+        <div class="math-tile" data-op="div">
+          ÷<div class="tile-label">Division</div>
+        </div>
+      </div>
+      <div style="margin-top:25px;color:#444;font-size:1.12rem;">Pick a math type, select difficulty, then click <b>Start Quiz</b></div>
+    </div>
+
+    <button id="backBtn">Back to Menu</button>
+
+    <div id="learningContent"></div>
+
+    <div id="quizSection" class="hide">
+      <div id="progress">Question: 0 / 15</div>
+      <div id="timer">Time: 0s</div>
+      <div id="questionBox"></div>
+      <input type="number" id="answerInput" disabled placeholder="Enter answer" autocomplete="off" />
+      <div>
+        <button id="submitBtn" disabled>Submit</button>
+        <button id="nextBtn" disabled>Next</button>
+      </div>
+      <div id="feedback"></div>
+      <div id="score">Score: 0 correct, 0 wrong</div>
+      <div id="finalStatus" style="display:none;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioContext();
+
+      function beep(freq = 660, duration = 120, volume = 0.12) {
+        if (audioCtx.state !== 'running') return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        gain.gain.value = volume;
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const now = audioCtx.currentTime;
+        osc.start(now);
+        osc.stop(now + duration / 1000);
+      }
+
+      // DOM elements
+      const startBtn = document.getElementById('startBtn');
+      const endQuizBtn = document.getElementById('endQuizBtn');
+      const backBtn = document.getElementById('backBtn');
+      const answerInput = document.getElementById('answerInput');
+      const submitBtn = document.getElementById('submitBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const feedback = document.getElementById('feedback');
+      const timerEl = document.getElementById('timer');
+      const scoreEl = document.getElementById('score');
+      const progressEl = document.getElementById('progress');
+      const finalStatusEl = document.getElementById('finalStatus');
+      const tiles = document.querySelectorAll('.math-tile');
+      const mainTiles = document.getElementById('mainTiles');
+      const quizSection = document.getElementById('quizSection');
+      const questionBox = document.getElementById('questionBox');
+      const learningContent = document.getElementById('learningContent');
+
+      let currentAnswer = null;
+      let operation = null;
+      let difficulty = null;
+      let timer = null;
+      let timeLeft = 0;
+      let timeLimit = 0;
+      let zone = 'green';
+      let correctCount = 0;
+      let wrongCount = 0;
+      let questionNumber = 0;
+      const totalQuestions = 15;
+      const askedQuestions = new Set();
+
+      const difficultySettings = {
+        beginner: { time: 15, specialRange: 10 },
+        medium: { time: 20, specialRange: 20 },
+        expert: { time: 25, specialRange: 40 }
+      };
+
+      const learningTexts = {
+        add: `
+          <h3>Addition</h3>
+          <p>Addition is the process of combining two numbers to get their total.</p>
+          <p>Example: 3 + 4 = 7</p>
+        `,
+        sub: `
+          <h3>Subtraction</h3>
+          <p>Subtraction means taking one number away from another.</p>
+          <p>Example: 7 - 2 = 5</p>
+        `,
+        mul: `
+          <h3>Multiplication</h3>
+          <p>Multiplication is repeated addition. It finds how many objects in total after multiple groups.</p>
+          <p>Example: 4 × 3 = 12 (4 added 3 times)</p>
+          <p>Beginners: focus on multiplication tables up to 10.</p>
+        `,
+        div: `
+          <h3>Division</h3>
+          <p>Division splits a number into equal parts or groups.</p>
+          <p>Example: 12 ÷ 3 = 4 (12 split into 3 groups of 4)</p>
+          <p>Beginners: focus on division tables up to 10.</p>
+        `
+      };
+
+      tiles.forEach(t => {
+        t.addEventListener('click', () => {
+          tiles.forEach(e => e.classList.remove('selected'));
+          t.classList.add('selected');
+          operation = t.getAttribute('data-op');
+          displayLearningContent();
+        });
+      });
+
+      function displayLearningContent() {
+        if(operation && learningTexts[operation]){
+          learningContent.style.display = 'block';
+          learningContent.innerHTML = learningTexts[operation];
+        } else {
+          learningContent.style.display = 'none';
+          learningContent.innerHTML = '';
+        }
+      }
+
+      function getRandomInt(max) {
+        return Math.floor(Math.random() * max) + 1;
+      }
+
+      function updateProgress() {
+        progressEl.textContent = `Question: ${questionNumber} / ${totalQuestions}`;
+      }
+
+      function updateScore() {
+        scoreEl.textContent = `Score: ${correctCount} correct, ${wrongCount} wrong`;
+      }
+
+      function updateTimerColorAndBeep(prevZone) {
+        let newZone = 'green';
+        if (timeLeft <= timeLimit * 0.3) {
+          newZone = 'red';
+        } else if (timeLeft <= timeLimit * 0.65) {
+          newZone = 'orange';
+        }
+        timerEl.style.backgroundColor = (newZone === 'green') ? '#28a745' :
+          (newZone === 'orange') ? '#fd7e14' : '#dc3545';
+        if (newZone !== prevZone) {
+          if (newZone === 'orange') beep(880, 140);
+          if (newZone === 'red') beep(520, 110);
+        }
+        zone = newZone;
+      }
+
+      function questionIdentifier(op, n1, n2) {
+        if (op === 'sub' || op === 'div') {
+          if (n2 > n1) [n1, n2] = [n2, n1];
+        }
+        return op + ':' + n1 + ':' + n2;
+      }
+
+      function generateQuestion() {
+        if (questionNumber >= totalQuestions) {
+          finishQuiz();
+          return;
+        }
+
+        const diffConfig = difficultySettings[difficulty];
+        timeLimit = diffConfig.time;
+        zone = 'green';
+
+        let num1, num2, id;
+        let attempts = 0;
+        const rangeForMulDiv = diffConfig.specialRange;
+        const rangeForAddSub = rangeForMulDiv * 5;
+
+        do {
+          if (operation === 'mul' || operation === 'div') {
+            num1 = getRandomInt(rangeForMulDiv);
+            num2 = getRandomInt(rangeForMulDiv);
+          } else {
+            num1 = getRandomInt(rangeForAddSub);
+            num2 = getRandomInt(rangeForAddSub);
+          }
+          id = questionIdentifier(operation, num1, num2);
+          attempts++;
+          if (attempts > 300) break;
+        } while (askedQuestions.has(id));
+
+        askedQuestions.add(id);
+
+        if (operation === 'div') {
+          num1 = num1 * num2;
+        }
+        if (operation === 'sub' && num2 > num1) {
+          [num1, num2] = [num2, num1];
+        }
+
+        switch (operation) {
+          case 'add':
+            currentAnswer = num1 + num2;
+            questionBox.textContent = `${num1} + ${num2}`;
+            break;
+          case 'sub':
+            currentAnswer = num1 - num2;
+            questionBox.textContent = `${num1} - ${num2}`;
+            break;
+          case 'mul':
+            currentAnswer = num1 * num2;
+            questionBox.textContent = `${num1} × ${num2}`;
+            break;
+          case 'div':
+            currentAnswer = num1 / num2;
+            questionBox.textContent = `${num1} ÷ ${num2}`;
+            break;
+        }
+
+        questionNumber++;
+        updateProgress();
+
+        timeLeft = timeLimit;
+
+        feedback.textContent = '';
+        answerInput.value = '';
+        answerInput.disabled = false;
+        submitBtn.disabled = false;
+        nextBtn.disabled = true;
+        finalStatusEl.style.display = 'none';
+        answerInput.focus();
+
+        clearInterval(timer);
+        timerEl.textContent = `Time: ${timeLeft}s`;
+        updateTimerColorAndBeep(null);
+
+        timer = setInterval(() => {
+          const prevZone = zone;
+          timeLeft--;
+          if (timeLeft < 0) timeLeft = 0;
+          timerEl.textContent = `Time: ${timeLeft}s`;
+          updateTimerColorAndBeep(prevZone);
+
+          if (zone === 'red' && timeLeft > 0) beep(520, 100);
+
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            handleTimeout();
+          }
+        }, 1000);
+      }
+
+      function handleTimeout() {
+        feedback.textContent = `⏰ Time's up! Correct answer: ${currentAnswer}`;
+        answerInput.disabled = true;
+        submitBtn.disabled = true;
+        nextBtn.disabled = false;
+        wrongCount++;
+        updateScore();
+        if (questionNumber >= totalQuestions) {
+          finishQuiz();
+        }
+      }
+
+      function finishQuiz(manual = false) {
+        clearInterval(timer);
+        questionBox.textContent = "Quiz Complete!";
+        timerEl.textContent = '';
+        submitBtn.disabled = true;
+        nextBtn.disabled = true;
+        answerInput.disabled = true;
+        endQuizBtn.disabled = true;
+        feedback.textContent = '';
+        updateScore();
+        updateProgress();
+        finalStatusEl.style.display = 'block';
+        const percentage = Math.round((correctCount / totalQuestions) * 100);
+        finalStatusEl.innerHTML = `<strong>Quiz ended${manual ? ' by user' : ''}.</strong><br>
+          You answered ${correctCount} correctly out of ${totalQuestions} questions.<br>Your score: ${percentage}%.`;
+      }
+
+      startBtn.addEventListener('click', async () => {
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        if (!operation) {
+          alert('Please select a Math Type tile.');
+          return;
+        }
+        const diffSelected = document.querySelector('input[name="difficulty"]:checked');
+        if (!diffSelected) {
+          alert('Please select a difficulty.');
+          return;
+        }
+        difficulty = diffSelected.value;
+        correctCount = 0;
+        wrongCount = 0;
+        questionNumber = 0;
+        askedQuestions.clear();
+        updateScore();
+        updateProgress();
+        endQuizBtn.disabled = false;
+        mainTiles.classList.add('hide');
+        quizSection.classList.remove('hide');
+        learningContent.style.display = 'none';
+        backBtn.style.display = 'inline-block';
+        generateQuestion();
+      });
+
+      backBtn.addEventListener('click', () => {
+        clearInterval(timer);
+        tiles.forEach(e => e.classList.remove('selected'));
+        operation = null;
+        document.querySelectorAll('input[name="difficulty"]').forEach(r => r.checked = false);
+        mainTiles.classList.remove('hide');
+        quizSection.classList.add('hide');
+        learningContent.style.display = 'block';
+        feedback.textContent = '';
+        finalStatusEl.style.display = 'none';
+        backBtn.style.display = 'none';
+        answerInput.value = '';
+      });
+
+      submitBtn.addEventListener('click', () => {
+        clearInterval(timer);
+        if (answerInput.value.trim() === '') {
+          alert('Please enter an answer before submitting.');
+          return;
+        }
+        const userAnswer = Number(answerInput.value);
+        answerInput.disabled = true;
+        submitBtn.disabled = true;
+        if (userAnswer === currentAnswer) {
+          feedback.textContent = '✅ Correct!';
+          correctCount++;
+        } else {
+          feedback.textContent = `❌ Wrong! Correct answer: ${currentAnswer}`;
+          wrongCount++;
+        }
+        updateScore();
+        nextBtn.disabled = false;
+        if (questionNumber === totalQuestions) {
+          nextBtn.disabled = true;
+          finishQuiz();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (questionNumber < totalQuestions) {
+          generateQuestion();
+        } else finishQuiz();
+      });
+
+      endQuizBtn.addEventListener('click', () => {
+        finishQuiz(true);
+      });
+
+      answerInput.addEventListener('keyup', function (e) {
+        if (e.key === 'Enter' && !submitBtn.disabled) {
+          submitBtn.click();
+        }
+      });
+
+      // Show learning content on tile click in main menu
+      tiles.forEach(t => {
+        t.addEventListener('click', () => {
+          const op = t.getAttribute('data-op');
+          const texts = {
+            add: `<h3>Addition</h3><p>Addition means combining two numbers. Example: 3 + 4 = 7.</p>`,
+            sub: `<h3>Subtraction</h3><p>Subtraction means taking one number away from another. Example: 7 - 2 = 5.</p>`,
+            mul: `<h3>Multiplication</h3><p>Multiplication is repeated addition. Example: 4 × 3 = 12.</p>`,
+            div: `<h3>Division</h3><p>Division splits a number into equal parts. Example: 12 ÷ 3 = 4.</p>`
+          };
+          learningContent.innerHTML = texts[op] || '';
+          learningContent.style.display = 'block';
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
